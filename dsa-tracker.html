@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Tracker — 150 Day Conquest</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a25;
+    --border: #2a2a3a;
+    --accent: #6c63ff;
+    --accent2: #ff6b9d;
+    --accent3: #00d4aa;
+    --accent4: #ffd166;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --easy: #00d4aa;
+    --medium: #ffd166;
+    --hard: #ff6b9d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 15% 20%, rgba(108,99,255,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 80%, rgba(255,107,157,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0,212,170,0.05) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  .hero { position: relative; z-index: 1; padding: 48px 32px 32px; max-width: 1400px; margin: 0 auto; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3); color: var(--accent); font-family: 'Space Mono', monospace; font-size: 11px; padding: 6px 14px; border-radius: 100px; margin-bottom: 20px; letter-spacing: 0.08em; }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(36px,6vw,72px); font-weight: 800; line-height: .95; letter-spacing: -.03em; margin-bottom: 16px; }
+  .hero h1 span.grad { background: linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { color: var(--muted); font-size: 15px; max-width: 500px; line-height: 1.6; margin-bottom: 32px; }
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 16px; margin-bottom: 40px; max-width: 1400px; margin-left: auto; margin-right: auto; padding: 0 32px; position: relative; z-index: 1; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; position: relative; overflow: hidden; transition: transform .2s,border-color .2s; }
+  .stat-card:hover { transform: translateY(-2px); border-color: rgba(108,99,255,.4); }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent-color,var(--accent)); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-family: 'Space Mono',monospace; margin-bottom: 8px; }
+  .stat-value { font-family: 'Syne',sans-serif; font-size: 32px; font-weight: 800; color: var(--accent-color,var(--accent)); }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .main-progress-wrap { max-width: 1400px; margin: 0 auto 32px; padding: 0 32px; position: relative; z-index: 1; }
+  .main-progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .main-progress-label span { font-family: 'Space Mono',monospace; font-size: 12px; color: var(--muted); }
+  .main-progress-label strong { font-family: 'Syne',sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); }
+  .main-progress-bar { height: 10px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
+  .main-progress-fill { height: 100%; background: linear-gradient(90deg,var(--accent),var(--accent2)); border-radius: 100px; transition: width .8s cubic-bezier(.4,0,.2,1); }
+  .layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; max-width: 1400px; margin: 0 auto; padding: 0 32px 80px; position: relative; z-index: 1; }
+  .sidebar { position: sticky; top: 24px; height: fit-content; }
+  .sidebar-section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+  .sidebar-title { font-family: 'Space Mono',monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
+  .module-nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 16px; cursor: pointer; transition: background .15s; border-left: 3px solid transparent; font-size: 12px; color: var(--muted); }
+  .module-nav-item:hover,.module-nav-item.active { background: rgba(108,99,255,.08); color: var(--text); border-left-color: var(--accent); }
+  .module-nav-item .m-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+  .module-nav-item .m-label { flex: 1; line-height: 1.3; }
+  .module-nav-item .m-prog { font-family: 'Space Mono',monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .xp-bar-wrap { padding: 16px; }
+  .xp-level { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .xp-level-label { font-family: 'Syne',sans-serif; font-size: 14px; font-weight: 700; }
+  .xp-label { font-size: 11px; font-family: 'Space Mono',monospace; color: var(--muted); }
+  .xp-bar { height: 8px; background: var(--surface2); border-radius: 100px; overflow: hidden; margin-bottom: 8px; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg,var(--accent4),var(--accent2)); border-radius: 100px; transition: width .8s ease; }
+  .streak-calendar { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-top: 4px; }
+  .streak-day { aspect-ratio: 1; border-radius: 4px; background: var(--surface2); border: 1px solid var(--border); transition: all .15s; }
+  .streak-day.done { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px rgba(108,99,255,.4); }
+  .streak-day.today { border-color: var(--accent4); box-shadow: 0 0 0 2px rgba(255,209,102,.3); }
+  .achievements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px; }
+  .achievement { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; opacity: .4; transition: all .2s; }
+  .achievement.unlocked { opacity: 1; border-color: rgba(255,209,102,.4); background: rgba(255,209,102,.05); }
+  .achievement-icon { font-size: 20px; margin-bottom: 4px; }
+  .achievement-name { font-size: 10px; color: var(--muted); }
+  .achievement.unlocked .achievement-name { color: var(--accent4); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+  .tab { flex: 1; padding: 10px; text-align: center; cursor: pointer; border-radius: 8px; font-size: 13px; font-family: 'Space Mono',monospace; color: var(--muted); transition: all .2s; }
+  .tab.active { background: var(--accent); color: white; }
+  .module-section { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 20px; overflow: hidden; transition: border-color .2s; }
+  .module-section:hover { border-color: rgba(108,99,255,.3); }
+  .module-header { display: flex; align-items: center; gap: 14px; padding: 20px 24px; cursor: pointer; user-select: none; }
+  .module-icon { font-size: 24px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(108,99,255,.12); border-radius: 12px; flex-shrink: 0; }
+  .module-meta { flex: 1; }
+  .module-name { font-family: 'Syne',sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .module-info { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .module-progress-bar { flex: 1; height: 4px; background: var(--surface2); border-radius: 100px; overflow: hidden; max-width: 120px; min-width: 60px; }
+  .module-progress-fill { height: 100%; border-radius: 100px; transition: width .6s ease; }
+  .module-toggle { font-size: 18px; color: var(--muted); transition: transform .2s; }
+  .module-section.open .module-toggle { transform: rotate(180deg); }
+  .topics-grid { display: none; padding: 0 24px 20px; gap: 8px; flex-direction: column; }
+  .module-section.open .topics-grid { display: flex; }
+  .topic-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; transition: all .2s; cursor: pointer; }
+  .topic-item:hover { border-color: rgba(108,99,255,.3); background: rgba(108,99,255,.05); }
+  .topic-item.completed { border-color: rgba(0,212,170,.3); background: rgba(0,212,170,.05); }
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; font-size: 13px; font-weight: 700; }
+  .topic-item.completed .check-box { background: var(--accent3); border-color: var(--accent3); color: #0a0a0f; }
+  .topic-text { flex: 1; font-size: 13px; line-height: 1.4; }
+  .topic-item.completed .topic-text { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,212,170,.4); }
+  .diff-badge { font-size: 10px; padding: 3px 8px; border-radius: 100px; font-family: 'Space Mono',monospace; white-space: nowrap; }
+  .diff-easy { background: rgba(0,212,170,.12); color: var(--easy); }
+  .diff-medium { background: rgba(255,209,102,.12); color: var(--medium); }
+  .diff-hard { background: rgba(255,107,157,.12); color: var(--hard); }
+  .plan-week { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 16px; overflow: hidden; }
+  .week-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .week-num { font-family: 'Syne',sans-serif; font-size: 22px; font-weight: 800; color: var(--accent); width: 60px; }
+  .week-theme { flex: 1; }
+  .week-theme h3 { font-family: 'Syne',sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .week-theme p { font-size: 12px; color: var(--muted); }
+  .week-days-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 1px; background: var(--border); }
+  .plan-day { background: var(--surface2); padding: 12px; min-height: 90px; }
+  .plan-day-num { font-family: 'Space Mono',monospace; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+  .plan-day-task { font-size: 11px; color: var(--text); line-height: 1.4; }
+  .plan-day.completed { background: rgba(0,212,170,.05); }
+  .plan-day.completed .plan-day-task { color: var(--muted); }
+  .plan-day-check { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .mini-check { width: 16px; height: 16px; border: 1.5px solid var(--border); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 9px; transition: all .15s; font-weight: 700; }
+  .plan-day.completed .mini-check { background: var(--accent3); border-color: var(--accent3); color: #0a0a0f; }
+  .current-day-highlight { background: linear-gradient(135deg,rgba(108,99,255,.15),rgba(255,107,157,.08)) !important; border-color: rgba(108,99,255,.4); }
+  .confetti-container { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .confetti-piece { position: absolute; width: 8px; height: 8px; top: -10px; animation: confetti-fall linear forwards; }
+  @keyframes confetti-fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  .toast { position: fixed; bottom: 32px; right: 32px; background: var(--surface2); border: 1px solid var(--accent); color: var(--text); padding: 14px 20px; border-radius: 12px; font-size: 13px; z-index: 9998; transform: translateY(100px); opacity: 0; transition: all .3s cubic-bezier(.34,1.56,.64,1); max-width: 300px; box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-title { font-family: 'Syne',sans-serif; font-weight: 700; margin-bottom: 2px; color: var(--accent); }
+  .reset-btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all .2s; font-family: 'Space Mono',monospace; }
+  .reset-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  @media (max-width:900px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
+  @media (max-width:600px) { .hero { padding: 24px 16px 16px; } .stats-row { padding: 0 16px; } .layout { padding: 0 16px 60px; } .week-days-grid { grid-template-columns: 1fr; } }
+  .fade-in { animation: fadeIn .5s ease forwards; opacity: 0; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .s1{animation-delay:.1s} .s2{animation-delay:.2s} .s3{animation-delay:.3s}
+</style>
+</head>
+<body>
+<div class="confetti-container" id="confetti"></div>
+<div class="toast" id="toast"><div class="toast-title" id="toast-title"></div><div id="toast-msg"></div></div>
+
+<div class="hero fade-in">
+  <div class="hero-badge">STRIVER'S A2Z DSA TRACKER</div>
+  <h1>150 Day <span class="grad">DSA</span><br>Conquest</h1>
+  <p class="hero-sub">Master data structures & algorithms in 150 days. Tick topics, track streaks, earn XP and crush FAANG.</p>
+</div>
+
+<div class="stats-row fade-in s1">
+  <div class="stat-card" style="--accent-color:var(--accent)"><div class="stat-label">Total Done</div><div class="stat-value" id="stat-total">0</div><div class="stat-sub">of 454 topics</div></div>
+  <div class="stat-card" style="--accent-color:var(--easy)"><div class="stat-label">Easy</div><div class="stat-value" id="stat-easy">0</div><div class="stat-sub">of 133</div></div>
+  <div class="stat-card" style="--accent-color:var(--medium)"><div class="stat-label">Medium</div><div class="stat-value" id="stat-medium">0</div><div class="stat-sub">of 184</div></div>
+  <div class="stat-card" style="--accent-color:var(--hard)"><div class="stat-label">Hard</div><div class="stat-value" id="stat-hard">0</div><div class="stat-sub">of 137</div></div>
+  <div class="stat-card" style="--accent-color:var(--accent4)"><div class="stat-label">Current Day</div><div class="stat-value" id="stat-day">1</div><div class="stat-sub">of 150</div></div>
+  <div class="stat-card" style="--accent-color:var(--accent2)"><div class="stat-label">🔥 Streak</div><div class="stat-value" id="stat-streak">0</div><div class="stat-sub">days</div></div>
+</div>
+
+<div class="main-progress-wrap fade-in s2">
+  <div class="main-progress-label"><span>Overall Progress</span><strong id="progress-pct">0%</strong></div>
+  <div class="main-progress-bar"><div class="main-progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div class="layout fade-in s3">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">⚡ XP Level</div>
+      <div class="xp-bar-wrap">
+        <div class="xp-level"><span class="xp-level-label" id="xp-level-name">🥉 Beginner</span><span class="xp-label" id="xp-label">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+        <div class="xp-label" id="xp-next">0 / 500 to next level</div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">📅 Activity (35 days)</div>
+      <div style="padding:12px 16px"><div class="streak-calendar" id="streak-calendar"></div></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">🏆 Achievements</div>
+      <div class="achievements-grid">
+        <div class="achievement" id="ach-first"><div class="achievement-icon">🌱</div><div class="achievement-name">First Step</div></div>
+        <div class="achievement" id="ach-10"><div class="achievement-icon">⚡</div><div class="achievement-name">Charged Up</div></div>
+        <div class="achievement" id="ach-50"><div class="achievement-icon">🔥</div><div class="achievement-name">On Fire</div></div>
+        <div class="achievement" id="ach-100"><div class="achievement-icon">💎</div><div class="achievement-name">Diamond</div></div>
+        <div class="achievement" id="ach-streak7"><div class="achievement-icon">🗓️</div><div class="achievement-name">Week Strong</div></div>
+        <div class="achievement" id="ach-module"><div class="achievement-icon">📦</div><div class="achievement-name">Module Done</div></div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">📚 Jump to Module</div>
+      <div id="module-nav"></div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()" style="width:100%;justify-content:center;margin-top:0">↺ Reset Progress</button>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('topics',this)">📚 Topics</div>
+      <div class="tab" onclick="switchTab('plan',this)">📅 150-Day Plan</div>
+    </div>
+    <div id="topics-view"><div id="modules-container"></div></div>
+    <div id="plan-view" style="display:none"><div id="plan-container"></div></div>
+  </main>
+</div>
+
+<script>
+const MODULES = [
+  { id:'m1', icon:'🧱', name:'Learn the Basics', color:'#6c63ff', days:'1–12', topics:[
+    {t:'Things to Know in C++/Java/Python',d:'easy'},{t:'Build-up Logical Thinking: Patterns',d:'easy'},
+    {t:'Know Basic Maths – Count digits',d:'easy'},{t:'Reverse a number',d:'easy'},
+    {t:'Check Palindrome number',d:'easy'},{t:'GCD/HCF – Euclidean algorithm',d:'easy'},
+    {t:'Check Armstrong Number',d:'easy'},{t:'Print all divisors',d:'easy'},
+    {t:'Check for Prime',d:'easy'},{t:'Sieve of Eratosthenes',d:'easy'},
+    {t:'Fibonacci with recursion',d:'easy'},{t:'Factorials with recursion',d:'easy'},
+    {t:'Power of 2 with recursion',d:'easy'},{t:'Sum of first N numbers – recursion',d:'easy'},
+    {t:'Linear search via recursion',d:'easy'},{t:'Binary search via recursion',d:'easy'},
+    {t:'Reverse array via recursion',d:'easy'},{t:'Check palindrome string – recursion',d:'easy'},
+    {t:'Hashing – Introduction',d:'easy'},{t:'String hashing',d:'medium'},
+    {t:'Map & Set hashing',d:'medium'},{t:'Count frequency of elements',d:'easy'},
+    {t:'Find highest/lowest frequency element',d:'easy'},{t:'Subarray with given XOR',d:'medium'},
+    {t:'Count subarrays with XOR = K',d:'medium'},{t:'Length of longest subarray with 0 sum',d:'medium'},
+    {t:'Longest subarray with sum K',d:'medium'},{t:'2-Sum problem variants',d:'medium'},
+    {t:'Learn C++ STL / Java Collections',d:'easy'},{t:'Time & Space Complexity basics',d:'easy'},
+    {t:'Basic I/O and string operations',d:'easy'},
+  ]},
+  { id:'m2', icon:'🔀', name:'Sorting Techniques', color:'#ff6b9d', days:'13–16', topics:[
+    {t:'Selection Sort',d:'easy'},{t:'Bubble Sort',d:'easy'},{t:'Insertion Sort',d:'easy'},
+    {t:'Merge Sort',d:'medium'},{t:'Quick Sort',d:'medium'},
+    {t:'Recursive Bubble Sort',d:'easy'},{t:'Recursive Insertion Sort',d:'easy'},
+  ]},
+  { id:'m3', icon:'📊', name:'Arrays (Easy → Hard)', color:'#00d4aa', days:'17–34', topics:[
+    {t:'Largest element in array',d:'easy'},{t:'Second largest element',d:'easy'},
+    {t:'Check if array is sorted',d:'easy'},{t:'Remove duplicates from sorted array',d:'easy'},
+    {t:'Left rotate array by one place',d:'easy'},{t:'Rotate array by D places',d:'easy'},
+    {t:'Move zeros to end',d:'easy'},{t:'Linear search',d:'easy'},
+    {t:'Find union of two sorted arrays',d:'easy'},{t:'Find missing number in range',d:'easy'},
+    {t:'Maximum consecutive ones',d:'easy'},{t:'Find single number (XOR)',d:'easy'},
+    {t:'Longest subarray with sum K (positives)',d:'easy'},
+    {t:'2-Sum Problem',d:'medium'},{t:'Sort 0s, 1s, 2s – Dutch National Flag',d:'medium'},
+    {t:'Majority element (>n/2)',d:'medium'},{t:"Kadane's algorithm – max subarray",d:'medium'},
+    {t:'Stock buy & sell',d:'medium'},{t:'Rearrange array +/- alternating',d:'medium'},
+    {t:'Next permutation',d:'medium'},{t:'Leaders in an array',d:'medium'},
+    {t:'Longest consecutive sequence',d:'medium'},{t:'Set matrix zeros',d:'medium'},
+    {t:'Rotate matrix 90°',d:'medium'},{t:'Spiral traversal of matrix',d:'medium'},
+    {t:'Count subarrays with sum K',d:'medium'},
+    {t:'3-Sum Problem',d:'hard'},{t:'4-Sum Problem',d:'hard'},
+    {t:'Largest subarray with 0 sum',d:'hard'},{t:'Count inversions (Merge Sort)',d:'hard'},
+    {t:'Reverse pairs (Merge Sort)',d:'hard'},{t:'Maximum product subarray',d:'hard'},
+    {t:'Merge overlapping intervals',d:'hard'},{t:'Merge two sorted arrays in-place',d:'hard'},
+    {t:'Missing & repeating numbers',d:'hard'},{t:'First missing positive',d:'hard'},
+    {t:'Majority element II (>n/3)',d:'hard'},{t:'Find duplicate – Floyd\'s algorithm',d:'hard'},
+    {t:'Count subsets with sum K',d:'hard'},{t:'Subarray with XOR = K',d:'hard'},
+  ]},
+  { id:'m4', icon:'🔍', name:'Binary Search', color:'#ffd166', days:'35–48', topics:[
+    {t:'Binary Search on sorted 1D array',d:'easy'},{t:'Implement lower/upper bound',d:'easy'},
+    {t:'Search insert position',d:'easy'},{t:'Floor and Ceil in sorted array',d:'easy'},
+    {t:'First and last occurrence',d:'easy'},{t:'Count occurrences in sorted array',d:'easy'},
+    {t:'Search in rotated sorted array',d:'medium'},{t:'Search in rotated with duplicates',d:'medium'},
+    {t:'Minimum in rotated sorted array',d:'medium'},{t:'Find rotation count',d:'medium'},
+    {t:'Single element in sorted array',d:'medium'},{t:'Find peak element',d:'medium'},
+    {t:'Kth missing positive number',d:'medium'},{t:'Row with max 1s',d:'easy'},
+    {t:'Count 1s in sorted binary array',d:'easy'},{t:'Square root using binary search',d:'easy'},
+    {t:'Koko eating bananas',d:'medium'},{t:'Minimum days to make M bouquets',d:'medium'},
+    {t:'Find the Nth root of M',d:'medium'},{t:'Capacity to ship packages in D days',d:'medium'},
+    {t:'Aggressive cows (BS on Answer)',d:'hard'},{t:'Book allocation problem',d:'hard'},
+    {t:'Find median in row-wise sorted matrix',d:'hard'},{t:'Kth element of two sorted arrays',d:'hard'},
+    {t:'Median of two sorted arrays',d:'hard'},{t:'Search in 2D matrix',d:'medium'},
+    {t:'Search in 2D matrix II',d:'medium'},{t:'Find peak element in 2D',d:'hard'},
+    {t:'Minimize max dist to gas station',d:'hard'},{t:'Painter\'s partition problem',d:'hard'},
+    {t:'Split array – largest sum',d:'hard'},{t:'BS on answer: Min time to eat',d:'medium'},
+  ]},
+  { id:'m5', icon:'🔤', name:'Strings (Basic & Medium)', color:'#a78bfa', days:'49–53', topics:[
+    {t:'Remove outermost parentheses',d:'easy'},{t:'Reverse words in a string',d:'easy'},
+    {t:'Largest odd number in string',d:'easy'},{t:'Longest common prefix',d:'easy'},
+    {t:'Check if two strings are isomorphic',d:'easy'},{t:'Check if rotations of each other',d:'easy'},
+    {t:'Check anagram',d:'easy'},{t:'Sort characters by frequency',d:'medium'},
+    {t:'Maximum nesting depth of parentheses',d:'easy'},{t:'Roman to integer',d:'easy'},
+    {t:'Integer to Roman',d:'medium'},{t:'Atoi (String to Integer)',d:'medium'},
+    {t:'Count substrings with K distinct chars',d:'medium'},{t:'Longest palindromic substring',d:'medium'},
+    {t:'Sum of beauty of all substrings',d:'medium'},
+  ]},
+  { id:'m6', icon:'🔗', name:'Linked List', color:'#34d399', days:'54–66', topics:[
+    {t:'Introduction to Linked List',d:'easy'},{t:'Inserting in Linked List',d:'easy'},
+    {t:'Deleting in Linked List',d:'easy'},{t:'Find length of linked list',d:'easy'},
+    {t:'Search in linked list',d:'easy'},{t:'Reverse a Linked List',d:'easy'},
+    {t:'Find middle of linked list',d:'easy'},{t:'Merge two sorted LL',d:'easy'},
+    {t:'DLL – Insert/Delete operations',d:'easy'},
+    {t:'Detect loop in linked list',d:'medium'},{t:'Find starting point of loop',d:'medium'},
+    {t:'Check palindrome linked list',d:'medium'},{t:'Remove Nth node from end',d:'medium'},
+    {t:'Delete middle node',d:'medium'},{t:'Sort 0s, 1s, 2s in linked list',d:'medium'},
+    {t:'Add two numbers as linked list',d:'medium'},{t:'Intersection of two LL',d:'medium'},
+    {t:'Sort linked list (Merge Sort)',d:'medium'},{t:'Find pairs with given sum in DLL',d:'medium'},
+    {t:'Reverse DLL',d:'medium'},{t:'Rotate Linked List by K',d:'medium'},
+    {t:'Reverse LL between positions',d:'medium'},{t:'Segregate odd/even nodes',d:'medium'},
+    {t:'LRU Cache',d:'hard'},{t:'LFU Cache',d:'hard'},
+    {t:'Flattening a linked list',d:'hard'},{t:'Clone LL with random pointer',d:'hard'},
+    {t:'Reverse LL in groups of K',d:'hard'},{t:'Merge K sorted linked lists',d:'hard'},
+    {t:'Length of loop',d:'medium'},{t:'Next greater node in LL',d:'medium'},
+  ]},
+  { id:'m7', icon:'🔁', name:'Recursion & Backtracking', color:'#f472b6', days:'67–77', topics:[
+    {t:'Recursion pattern summary',d:'easy'},{t:'Generate all binary strings',d:'medium'},
+    {t:'Generate parentheses',d:'medium'},{t:'Power Set',d:'medium'},
+    {t:'Letter combinations of phone number',d:'medium'},{t:'Print all permutations (approach 1)',d:'medium'},
+    {t:'Print all permutations (approach 2)',d:'medium'},{t:'Combination Sum',d:'medium'},
+    {t:'Combination Sum II',d:'medium'},{t:'Combination Sum III',d:'medium'},
+    {t:'Subsets',d:'medium'},{t:'Subsets II (with duplicates)',d:'medium'},
+    {t:'Tower of Hanoi',d:'medium'},{t:'Josephus Problem',d:'medium'},
+    {t:'Flood Fill',d:'medium'},{t:'Number of Islands',d:'medium'},
+    {t:'N-Queens problem',d:'hard'},{t:'N-Queens II (count solutions)',d:'hard'},
+    {t:'Sudoku Solver',d:'hard'},{t:'M-Coloring Problem',d:'hard'},
+    {t:'Rat in a Maze',d:'hard'},{t:'Word Search in grid',d:'hard'},
+    {t:'Palindrome Partitioning',d:'hard'},{t:'K-th Permutation Sequence',d:'hard'},
+    {t:'Expression Add Operators',d:'hard'},
+  ]},
+  { id:'m8', icon:'⚙️', name:'Bit Manipulation', color:'#fb923c', days:'78–83', topics:[
+    {t:'Introduction to Bit Manipulation',d:'easy'},{t:'Check if Kth bit is set',d:'easy'},
+    {t:'Odd or Even using bits',d:'easy'},{t:'Count set bits (Brian Kernighan)',d:'easy'},
+    {t:'Power of 2 check using bits',d:'easy'},{t:'Set/Unset Kth bit',d:'easy'},
+    {t:'Swap two numbers without temp',d:'easy'},{t:'Reverse bits of integer',d:'easy'},
+    {t:'Find rightmost set bit',d:'easy'},{t:'Hamming distance',d:'easy'},
+    {t:'Minimum bit flips to convert number',d:'easy'},{t:'Find XOR of L to R',d:'medium'},
+    {t:'Find two numbers appearing once',d:'medium'},{t:'Count total set bits 1 to N',d:'medium'},
+    {t:'Single Number III',d:'medium'},{t:'XOR of all subsets',d:'medium'},
+    {t:'Divide integers using bit manipulation',d:'medium'},{t:'Power Set using bits',d:'medium'},
+  ]},
+  { id:'m9', icon:'📚', name:'Stack & Queues', color:'#60a5fa', days:'84–95', topics:[
+    {t:'Implement stack using arrays',d:'easy'},{t:'Implement queue using arrays',d:'easy'},
+    {t:'Implement stack using linked list',d:'easy'},{t:'Implement queue using linked list',d:'easy'},
+    {t:'Implement stack using queue',d:'medium'},{t:'Implement queue using stack',d:'medium'},
+    {t:'Valid Parentheses',d:'easy'},{t:'Min Stack',d:'medium'},
+    {t:'Infix to Postfix conversion',d:'medium'},{t:'Evaluate Postfix expression',d:'medium'},
+    {t:'Next Greater Element I',d:'medium'},{t:'Next Greater Element II',d:'medium'},
+    {t:'Previous Smaller Element',d:'medium'},{t:'Stock Span Problem',d:'medium'},
+    {t:'Asteroid Collision',d:'medium'},{t:'Remove K digits (smallest number)',d:'medium'},
+    {t:'Celebrity Problem',d:'medium'},{t:'Online Stock Span',d:'medium'},
+    {t:'Largest rectangle in histogram',d:'hard'},{t:'Maximal Rectangle in binary matrix',d:'hard'},
+    {t:'Trapping Rain Water',d:'hard'},{t:'Sum of subarray minimums',d:'hard'},
+    {t:'Sum of subarray ranges',d:'hard'},{t:'Sliding Window Maximum',d:'hard'},
+    {t:'LRU Cache implementation',d:'hard'},{t:'LFU Cache implementation',d:'hard'},
+    {t:'Rotten Oranges (BFS)',d:'medium'},{t:'Prefix/Infix/Postfix conversions',d:'medium'},
+    {t:'Monotonic Stack introduction',d:'medium'},{t:'Circular queue implementation',d:'medium'},
+  ]},
+  { id:'m10', icon:'🪟', name:'Sliding Window & Two Pointers', color:'#a78bfa', days:'96–100', topics:[
+    {t:'Introduction to Sliding Window',d:'easy'},{t:'Longest substring without repeating chars',d:'medium'},
+    {t:'Max consecutive ones III',d:'medium'},{t:'Fruits into baskets',d:'medium'},
+    {t:'Longest repeating character replacement',d:'medium'},{t:'Minimum size subarray sum',d:'medium'},
+    {t:'Number of substrings with all 3 chars',d:'medium'},{t:'Binary subarray with sum',d:'medium'},
+    {t:'Subarray product less than K',d:'medium'},{t:'Permutation in string',d:'medium'},
+    {t:'Count subarrays with K distinct ints',d:'hard'},{t:'Minimum window substring',d:'hard'},
+  ]},
+  { id:'m11', icon:'⛰️', name:'Heaps', color:'#fbbf24', days:'101–108', topics:[
+    {t:'Introduction to Heaps',d:'easy'},{t:'Min Heap implementation',d:'easy'},
+    {t:'Max Heap implementation',d:'easy'},{t:'Kth largest element in stream',d:'medium'},
+    {t:'Kth largest element in array',d:'medium'},{t:'Top K frequent elements',d:'medium'},
+    {t:'Top K frequent words',d:'medium'},{t:'Sort K sorted array',d:'medium'},
+    {t:'K closest points to origin',d:'medium'},{t:'Task Scheduler',d:'medium'},
+    {t:'Design Twitter',d:'medium'},{t:'Minimum cost to connect sticks',d:'medium'},
+    {t:'Jump Game VI',d:'medium'},{t:'Find median from data stream',d:'hard'},
+    {t:'Merge K sorted lists',d:'hard'},{t:'Maximum performance of a team',d:'hard'},
+    {t:'Minimum number of refueling stops',d:'hard'},
+  ]},
+  { id:'m12', icon:'🟢', name:'Greedy Algorithms', color:'#4ade80', days:'109–113', topics:[
+    {t:'Assign cookies',d:'easy'},{t:'N meetings in one room',d:'easy'},
+    {t:'Greedy: lemonade change',d:'easy'},{t:'Fractional Knapsack',d:'medium'},
+    {t:'Valid parenthesis string',d:'medium'},{t:'Jump Game',d:'medium'},
+    {t:'Jump Game II',d:'medium'},{t:'Gas station',d:'medium'},
+    {t:'Hand of straights',d:'medium'},{t:'Merge triplets to form target',d:'medium'},
+    {t:'Partition labels',d:'medium'},{t:'Minimum platforms required',d:'medium'},
+    {t:'Job sequencing problem',d:'medium'},{t:'Insert intervals',d:'medium'},
+    {t:'Non-overlapping intervals',d:'medium'},{t:'Candy distribution',d:'hard'},
+  ]},
+  { id:'m13', icon:'🌳', name:'Binary Trees', color:'#86efac', days:'114–128', topics:[
+    {t:'Introduction to Binary Tree',d:'easy'},{t:'Inorder Traversal (both)',d:'easy'},
+    {t:'Preorder Traversal (both)',d:'easy'},{t:'Postorder Traversal (both)',d:'easy'},
+    {t:'Level Order Traversal',d:'easy'},{t:'Height of binary tree',d:'easy'},
+    {t:'Diameter of binary tree',d:'easy'},{t:'Check identical trees',d:'easy'},
+    {t:'Check symmetrical BT',d:'easy'},{t:'Invert/Mirror Binary Tree',d:'easy'},
+    {t:'Print all leaf nodes',d:'easy'},{t:'Sum of nodes at Kth level',d:'easy'},
+    {t:'Check balanced binary tree',d:'medium'},{t:'Zig-zag traversal',d:'medium'},
+    {t:'Boundary traversal',d:'medium'},{t:'Top/Bottom/Left/Right views',d:'medium'},
+    {t:'Root to node path',d:'medium'},{t:'LCA of binary tree',d:'medium'},
+    {t:'Maximum width of binary tree',d:'medium'},{t:'Children sum property',d:'medium'},
+    {t:'All nodes at distance K from target',d:'medium'},{t:'Count total nodes in complete BT',d:'medium'},
+    {t:'Construct BT from inorder+preorder',d:'medium'},{t:'Construct BT from inorder+postorder',d:'medium'},
+    {t:'Flatten BT to linked list',d:'medium'},{t:'Duplicate subtrees',d:'medium'},
+    {t:'Iterative postorder – 1 stack',d:'medium'},{t:'Morris Inorder Traversal',d:'hard'},
+    {t:'Morris Preorder Traversal',d:'hard'},{t:'Maximum path sum in binary tree',d:'hard'},
+    {t:'Vertical order traversal',d:'hard'},{t:'Minimum time to burn entire BT',d:'hard'},
+    {t:'Serialize and deserialize BT',d:'hard'},{t:'Recover BST (two swapped nodes)',d:'hard'},
+    {t:'Count nodes where children sum = node',d:'medium'},
+    {t:'Check if BT can be folded',d:'medium'},{t:'Sum tree check',d:'medium'},
+    {t:'Requirements to construct unique BT',d:'medium'},{t:'Count nodes with sum = target',d:'medium'},
+  ]},
+  { id:'m14', icon:'🔎', name:'Binary Search Trees', color:'#67e8f9', days:'129–132', topics:[
+    {t:'Introduction to BST',d:'easy'},{t:'Search in BST',d:'easy'},
+    {t:'Find Min/Max in BST',d:'easy'},{t:'Insert a node in BST',d:'medium'},
+    {t:'Delete a node in BST',d:'medium'},{t:'Ceil and Floor in BST',d:'medium'},
+    {t:'Kth smallest/largest in BST',d:'medium'},{t:'Validate BST',d:'medium'},
+    {t:'LCA of BST',d:'medium'},{t:'Construct BST from preorder',d:'medium'},
+    {t:'Inorder successor/predecessor in BST',d:'medium'},{t:'BST iterator',d:'medium'},
+    {t:'Two sum in BST',d:'medium'},{t:'Recover BST',d:'hard'},
+    {t:'Largest BST in Binary Tree',d:'hard'},{t:'Merge two BSTs',d:'hard'},
+  ]},
+  { id:'m15', icon:'🕸️', name:'Graphs', color:'#c084fc', days:'133–143', topics:[
+    {t:'Introduction to Graphs: BFS',d:'easy'},{t:'DFS traversal',d:'easy'},
+    {t:'Detect cycle in undirected (BFS)',d:'medium'},{t:'Detect cycle in undirected (DFS)',d:'medium'},
+    {t:'Flood fill algorithm',d:'medium'},{t:'Rotten Oranges',d:'medium'},
+    {t:'Detect cycle in directed (DFS)',d:'medium'},{t:'Topological Sort (DFS)',d:'medium'},
+    {t:"Topological Sort (Kahn's/BFS)",d:'medium'},{t:'Course Schedule I & II',d:'medium'},
+    {t:'Find eventual safe states',d:'medium'},{t:'Alien Dictionary',d:'hard'},
+    {t:'Bipartite graph (BFS & DFS)',d:'medium'},{t:'Shortest path in UG (BFS)',d:'medium'},
+    {t:'Shortest path in DAG (Topo)',d:'medium'},{t:"Dijkstra's algorithm",d:'medium'},
+    {t:'Bellman-Ford algorithm',d:'medium'},{t:'Floyd Warshall algorithm',d:'hard'},
+    {t:"Prim's algorithm (MST)",d:'medium'},{t:"Kruskal's algorithm (MST)",d:'medium'},
+    {t:'Disjoint Set (Union Find)',d:'medium'},{t:'Number of Islands',d:'medium'},
+    {t:'Accounts merge',d:'hard'},{t:'Making a large island',d:'hard'},
+    {t:'Number of operations – network connected',d:'medium'},{t:'Word Ladder I',d:'hard'},
+    {t:'Word Ladder II',d:'hard'},{t:'Strongly Connected Components (Kosaraju)',d:'hard'},
+    {t:'Bridges in graph (Tarjan)',d:'hard'},{t:'Articulation Points',d:'hard'},
+    {t:'Shortest path with obstacles',d:'hard'},{t:'Network delay time',d:'medium'},
+    {t:'Path with minimum effort',d:'medium'},{t:'Cheapest flights within K stops',d:'medium'},
+    {t:'Reconstruct itinerary',d:'hard'},{t:'Most stones removed',d:'medium'},
+    {t:'Number of provinces',d:'medium'},{t:'Redundant connection',d:'medium'},
+    {t:'Max area of island',d:'medium'},{t:'Pacific Atlantic water flow',d:'medium'},
+    {t:'Surrounded regions',d:'medium'},{t:'Clone graph',d:'medium'},
+    {t:'Swim in rising water',d:'hard'},{t:'Critical connections in network',d:'hard'},
+    {t:'Longest cycle in a graph',d:'hard'},{t:'Graph valid tree',d:'medium'},
+    {t:'Satisfiability of equality equations',d:'medium'},{t:'Minimum spanning tree weight',d:'medium'},
+    {t:'Find closest node to two nodes',d:'medium'},{t:'Build roads to connect cities',d:'medium'},
+    {t:'Check completeness of binary tree',d:'medium'},{t:'Number of connected components',d:'medium'},
+    {t:'Number of connected components (UF)',d:'medium'},
+  ]},
+  { id:'m16', icon:'💡', name:'Dynamic Programming', color:'#fb923c', days:'144–150', topics:[
+    {t:'Intro to DP: memoization + tabulation',d:'easy'},{t:'Climbing stairs',d:'easy'},
+    {t:'Frog jump',d:'easy'},{t:'Frog jump with K distances',d:'medium'},
+    {t:'Maximum sum of non-adjacent elements',d:'medium'},{t:'House Robber II',d:'medium'},
+    {t:'Ninja Training',d:'medium'},{t:'Grid unique paths',d:'medium'},
+    {t:'Grid unique paths II (obstacles)',d:'medium'},{t:'Minimum path sum in grid',d:'medium'},
+    {t:'Minimum path sum in triangle',d:'medium'},{t:'Minimum falling path sum',d:'medium'},
+    {t:'Chocolate pickup (3D DP)',d:'hard'},{t:'Longest Common Subsequence',d:'medium'},
+    {t:'Print LCS',d:'medium'},{t:'Longest Common Substring',d:'medium'},
+    {t:'Longest Palindromic Subsequence',d:'medium'},{t:'Edit distance',d:'hard'},
+    {t:'Wildcard matching',d:'hard'},{t:'Regular expression matching',d:'hard'},
+    {t:'Distinct subsequences',d:'hard'},{t:'Shortest common supersequence',d:'hard'},
+    {t:'Count palindromic subsequences',d:'hard'},{t:'Minimum insertions for palindrome',d:'hard'},
+    {t:'0/1 Knapsack',d:'medium'},{t:'Subset sum = target',d:'medium'},
+    {t:'Partition equal subset sum',d:'medium'},{t:'Coin change (min coins)',d:'medium'},
+    {t:'Coin change II (count ways)',d:'medium'},{t:'Rod cutting problem',d:'medium'},
+    {t:'Unbounded knapsack',d:'medium'},{t:'Longest Increasing Subsequence',d:'medium'},
+    {t:'LIS with binary search',d:'medium'},{t:'Largest divisible subset',d:'medium'},
+    {t:'Longest String Chain',d:'medium'},{t:'Longest Bitonic Subsequence',d:'medium'},
+    {t:'Number of LIS',d:'hard'},{t:'Maximal square',d:'medium'},
+    {t:'Count square submatrices',d:'medium'},{t:'Burst Balloons',d:'hard'},
+    {t:'Matrix chain multiplication',d:'hard'},{t:'Palindrome partitioning II',d:'hard'},
+    {t:'Egg drop',d:'hard'},{t:'Buy and Sell Stocks – all variants',d:'hard'},
+    {t:'DP on trees – path sums',d:'hard'},{t:'Word break problem',d:'medium'},
+    {t:'Decode ways',d:'medium'},{t:'Interleaving string',d:'hard'},
+    {t:'Partition into K equal subsets',d:'hard'},{t:'Unique BSTs count (Catalan)',d:'medium'},
+    {t:'Maximum sum BST in binary tree',d:'hard'},{t:'DP: print all palindrome partitions',d:'hard'},
+    {t:'Jump game DP approach',d:'medium'},{t:'Number of ways to partition string',d:'hard'},
+    {t:'Scramble string',d:'hard'},
+  ]},
+  { id:'m17', icon:'🌲', name:'Tries', color:'#a3e635', days:'148–149', topics:[
+    {t:'Implement Trie',d:'medium'},{t:'Implement Trie II (count)',d:'medium'},
+    {t:'Longest string with all prefixes',d:'medium'},{t:'Number of distinct substrings',d:'hard'},
+    {t:'Maximum XOR of two numbers',d:'medium'},{t:'Maximum XOR with element from array',d:'hard'},
+    {t:'Count pairs with XOR in range',d:'hard'},
+  ]},
+  { id:'m18', icon:'📝', name:'Advanced Strings', color:'#f9a8d4', days:'149–150', topics:[
+    {t:'KMP Algorithm (Pattern matching)',d:'hard'},{t:'Z-Algorithm',d:'hard'},
+    {t:'Rabin Karp algorithm',d:'hard'},{t:'Shortest palindrome (prefix trick)',d:'hard'},
+    {t:'Repeated string match',d:'medium'},{t:'Minimum chars to add for palindrome',d:'hard'},
+    {t:'Check if strings are rotations',d:'easy'},{t:'Count and Say',d:'medium'},
+    {t:'Count distinct substrings using SA',d:'hard'},
+  ]},
+];
+
+let state = { completed:{}, streakDays:{}, startDate:null, xp:0 };
+
+function tk(mid,i){ return mid+'_'+i; }
+function save(){ try{ localStorage.setItem('dsa2',JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const r = localStorage.getItem('dsa2');
+    if(r) state = JSON.parse(r);
+  } catch(e){}
+  if(!state.startDate) state.startDate = new Date().toISOString().split('T')[0];
+  if(!state.streakDays) state.streakDays = {};
+  if(!state.xp) state.xp = 0;
+  if(!state.completed) state.completed = {};
+}
+
+function totalDone(){ return Object.keys(state.completed).filter(k=>state.completed[k]).length; }
+function doneByDiff(d){ let n=0; MODULES.forEach(m=>m.topics.forEach((t,i)=>{ if(t.d===d&&state.completed[tk(m.id,i)]) n++; })); return n; }
+function currentDay(){
+  if(!state.startDate) return 1;
+  const diff = Math.floor((new Date()-new Date(state.startDate))/(864e5))+1;
+  return Math.min(Math.max(diff,1),150);
+}
+function streak(){
+  const today=new Date(); let s=0;
+  for(let i=0;i<365;i++){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const k=d.toISOString().split('T')[0];
+    if(state.streakDays[k]) s++; else if(i>0) break;
+  }
+  return s;
+}
+function xpLevel(){
+  const lvls=[
+    {n:'🥉 Beginner',t:0,nx:500},{n:'🥈 Novice',t:500,nx:1500},
+    {n:'🥇 Practitioner',t:1500,nx:3000},{n:'💎 Expert',t:3000,nx:6000},
+    {n:'🔥 Master',t:6000,nx:10000},{n:'👑 Legend',t:10000,nx:10000}
+  ];
+  let cur=lvls[0];
+  for(const l of lvls) if(state.xp>=l.t) cur=l;
+  const idx=lvls.indexOf(cur);
+  const nxt=lvls[Math.min(idx+1,lvls.length-1)];
+  const pct=idx===lvls.length-1?100:((state.xp-cur.t)/(nxt.t-cur.t))*100;
+  return {name:cur.n, pct:Math.min(pct,100), xp:state.xp, nextAt:nxt.t};
+}
+function modProg(m){
+  const done=m.topics.filter((t,i)=>state.completed[tk(m.id,i)]).length;
+  return {done,total:m.topics.length,pct:Math.round((done/m.topics.length)*100)};
+}
+
+function renderStats(){
+  const t=totalDone(), pct=Math.round((t/454)*100);
+  document.getElementById('stat-total').textContent=t;
+  document.getElementById('stat-easy').textContent=doneByDiff('easy');
+  document.getElementById('stat-medium').textContent=doneByDiff('medium');
+  document.getElementById('stat-hard').textContent=doneByDiff('hard');
+  document.getElementById('stat-day').textContent=currentDay();
+  document.getElementById('stat-streak').textContent=streak();
+  document.getElementById('progress-pct').textContent=pct+'%';
+  document.getElementById('progress-fill').style.width=pct+'%';
+}
+
+function renderNav(){
+  document.getElementById('module-nav').innerHTML=MODULES.map(m=>{
+    const p=modProg(m);
+    return `<div class="module-nav-item" onclick="jumpTo('${m.id}')">
+      <span class="m-icon">${m.icon}</span>
+      <span class="m-label">${m.name}</span>
+      <span class="m-prog">${p.done}/${p.total}</span>
+    </div>`;
+  }).join('');
+}
+
+function jumpTo(id){
+  switchTab('topics', document.querySelector('.tab'));
+  setTimeout(()=>{
+    const el=document.getElementById('mod-'+id);
+    if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); if(!el.classList.contains('open')) toggleMod(id); }
+  },100);
+}
+
+function renderModules(){
+  document.getElementById('modules-container').innerHTML=MODULES.map(m=>{
+    const p=modProg(m);
+    return `<div class="module-section" id="mod-${m.id}">
+      <div class="module-header" onclick="toggleMod('${m.id}')">
+        <div class="module-icon" style="background:${m.color}22;color:${m.color}">${m.icon}</div>
+        <div class="module-meta">
+          <div class="module-name">${m.name}</div>
+          <div class="module-info" id="minfo-${m.id}">
+            <span>📅 ${m.days}</span><span>${p.done}/${p.total}</span>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:${p.pct}%;background:linear-gradient(90deg,${m.color},${m.color}88)"></div></div>
+            <span>${p.pct}%</span>
+          </div>
+        </div>
+        <span class="module-toggle">▾</span>
+      </div>
+      <div class="topics-grid">
+        ${m.topics.map((t,i)=>{
+          const k=tk(m.id,i), done=state.completed[k];
+          return `<div class="topic-item${done?' completed':''}" id="ti-${k}" onclick="toggleTopic('${m.id}',${i})">
+            <div class="check-box">${done?'✓':''}</div>
+            <span class="topic-text">${t.t}</span>
+            <span class="diff-badge diff-${t.d}">${t.d}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderStreak(){
+  const today=new Date(); let html='';
+  for(let i=34;i>=0;i--){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const k=d.toISOString().split('T')[0];
+    html+=`<div class="streak-day${state.streakDays[k]?' done':''}${i===0?' today':''}"></div>`;
+  }
+  document.getElementById('streak-calendar').innerHTML=html;
+}
+
+function renderXP(){
+  const {name,pct,xp,nextAt}=xpLevel();
+  document.getElementById('xp-level-name').textContent=name;
+  document.getElementById('xp-label').textContent=xp+' XP';
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-next').textContent=`${xp} / ${nextAt} XP to next level`;
+}
+
+function renderAch(){
+  const t=totalDone(), s=streak();
+  const modDone=MODULES.some(m=>{ const p=modProg(m); return p.done===p.total&&p.total>0; });
+  [['ach-first',t>=1],['ach-10',t>=10],['ach-50',t>=50],['ach-100',t>=100],['ach-streak7',s>=7],['ach-module',modDone]].forEach(([id,ok])=>{
+    const el=document.getElementById(id); if(el) el.classList.toggle('unlocked',ok);
+  });
+}
+
+function renderAll(){
+  renderStats(); renderNav(); renderStreak(); renderXP(); renderAch();
+}
+
+function toggleMod(id){
+  document.getElementById('mod-'+id).classList.toggle('open');
+}
+
+const XP_MAP={easy:10,medium:20,hard:35};
+
+function toggleTopic(mid,idx){
+  const k=tk(mid,idx), m=MODULES.find(x=>x.id===mid), t=m.topics[idx];
+  const was=state.completed[k];
+  state.completed[k]=!was;
+  if(!was){
+    const g=XP_MAP[t.d]||10; state.xp=(state.xp||0)+g;
+    state.streakDays[new Date().toISOString().split('T')[0]]=true;
+    toast('+'+g+' XP ⚡','"'+t.t+'" done!');
+    if(Math.random()<0.35) confetti();
+  } else {
+    state.xp=Math.max(0,(state.xp||0)-(XP_MAP[t.d]||10));
+  }
+  save();
+  // update DOM
+  const el=document.getElementById('ti-'+k);
+  if(el){ el.classList.toggle('completed',!!state.completed[k]); el.querySelector('.check-box').textContent=state.completed[k]?'✓':''; }
+  // update module info
+  const p=modProg(m);
+  const info=document.getElementById('minfo-'+mid);
+  if(info) info.innerHTML=`<span>📅 ${m.days}</span><span>${p.done}/${p.total}</span>
+    <div class="module-progress-bar"><div class="module-progress-fill" style="width:${p.pct}%;background:linear-gradient(90deg,${m.color},${m.color}88)"></div></div>
+    <span>${p.pct}%</span>`;
+  renderAll();
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>{ if(t.textContent.toLowerCase().includes(tab==='topics'?'topic':'150')) t.classList.add('active'); });
+  document.getElementById('topics-view').style.display=tab==='topics'?'block':'none';
+  document.getElementById('plan-view').style.display=tab==='plan'?'block':'none';
+  if(tab==='plan') renderPlan();
+}
+
+// PLAN
+const SCHEDULE=[
+  {n:'Basics',s:1,e:12,desc:'Math, recursion, hashing fundamentals'},
+  {n:'Sorting',s:13,e:16,desc:'Selection, Bubble, Merge, Quick Sort'},
+  {n:'Arrays',s:17,e:34,desc:'Easy to Hard array problems'},
+  {n:'Binary Search',s:35,e:48,desc:'1D, 2D arrays and Search Space'},
+  {n:'Strings',s:49,e:53,desc:'Basic & Medium string problems'},
+  {n:'Linked List',s:54,e:66,desc:'Single LL, Double LL, Hard problems'},
+  {n:'Recursion',s:67,e:77,desc:'Pattern-wise recursion & backtracking'},
+  {n:'Bit Manipulation',s:78,e:83,desc:'Bit tricks and problems'},
+  {n:'Stack & Queues',s:84,e:95,desc:'Monotonic stack, implementations'},
+  {n:'Sliding Window',s:96,e:100,desc:'Two pointer combined problems'},
+  {n:'Heaps',s:101,e:108,desc:'Priority queues & heap problems'},
+  {n:'Greedy',s:109,e:113,desc:'Greedy strategies & proofs'},
+  {n:'Binary Trees',s:114,e:128,desc:'Traversals, views, hard problems'},
+  {n:'BST',s:129,e:132,desc:'BST concepts and hard problems'},
+  {n:'Graphs',s:133,e:143,desc:'BFS, DFS, Dijkstra, MST, SCC'},
+  {n:'Dynamic Programming',s:144,e:150,desc:'All DP patterns – final boss!'},
+];
+
+function getTask(day){
+  const s=SCHEDULE.find(x=>day>=x.s&&day<=x.e);
+  if(!s) return {text:'Revise & Mock Interview',mod:''};
+  const rel=day-s.s+1, tot=s.e-s.s+1;
+  return {text:`${s.desc} — Session ${rel}/${tot}`, mod:s.n};
+}
+
+function renderPlan(){
+  const c=document.getElementById('plan-container');
+  if(c.dataset.done) return; c.dataset.done='1';
+  const cd=currentDay();
+  let html='';
+  for(let w=0;w<22;w++){
+    const ws=w*7+1, we=Math.min(ws+6,150);
+    if(ws>150) break;
+    const theme=getTheme(ws);
+    html+=`<div class="plan-week">
+      <div class="week-header" onclick="toggleWeek(this)">
+        <div class="week-num">W${w+1}</div>
+        <div class="week-theme"><h3>Days ${ws}–${we}</h3><p>${theme}</p></div>
+        <span style="color:var(--muted);font-size:18px">▾</span>
+      </div>
+      <div class="week-days-grid" style="${w===0?'':'display:none'}">`;
+    for(let d=ws;d<=we;d++){
+      const task=getTask(d), dk='day_'+d, done=state.completed[dk];
+      html+=`<div class="plan-day${done?' completed':''}${d===cd?' current-day-highlight':''}" id="pd-${d}">
+        <div class="plan-day-num">DAY ${d}</div>
+        <div class="plan-day-task">${task.text}</div>
+        <div class="plan-day-check">
+          <span style="font-size:9px;color:var(--muted)">${task.mod}</span>
+          <div class="mini-check" onclick="toggleDay(${d},event)">${done?'✓':''}</div>
+        </div>
+      </div>`;
+    }
+    html+=`</div></div>`;
+  }
+  c.innerHTML=html;
+}
+
+function toggleWeek(el){
+  const grid=el.nextElementSibling;
+  grid.style.display=grid.style.display==='none'?'grid':'none';
+}
+
+function toggleDay(day,e){
+  e.stopPropagation();
+  const k='day_'+day; state.completed[k]=!state.completed[k];
+  if(state.completed[k]){ state.streakDays[new Date().toISOString().split('T')[0]]=true; toast('✅ Day '+day+' Done!','Keep the momentum!'); }
+  save();
+  const el=document.getElementById('pd-'+day);
+  if(el){ el.classList.toggle('completed',!!state.completed[k]); el.querySelector('.mini-check').textContent=state.completed[k]?'✓':''; }
+  renderStats(); renderStreak();
+}
+
+function getTheme(d){
+  if(d<=12) return '🧱 Foundations – Basics, Math & Recursion';
+  if(d<=16) return '🔀 Sorting Algorithms';
+  if(d<=34) return '📊 Arrays – Easy to Hard';
+  if(d<=48) return '🔍 Binary Search Mastery';
+  if(d<=53) return '🔤 String Problems';
+  if(d<=66) return '🔗 Linked Lists';
+  if(d<=77) return '🔁 Recursion & Backtracking';
+  if(d<=83) return '⚙️ Bit Manipulation';
+  if(d<=95) return '📚 Stacks & Queues';
+  if(d<=100) return '🪟 Sliding Window & Two Pointers';
+  if(d<=108) return '⛰️ Heaps & Priority Queues';
+  if(d<=113) return '🟢 Greedy Algorithms';
+  if(d<=128) return '🌳 Binary Trees – Deep Dive';
+  if(d<=132) return '🔎 Binary Search Trees';
+  if(d<=143) return '🕸️ Graph Theory & Algorithms';
+  return '💡 Dynamic Programming – Final Boss!';
+}
+
+// TOAST
+let tTimeout;
+function toast(title,msg){
+  const el=document.getElementById('toast');
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-msg').textContent=msg;
+  el.classList.add('show');
+  clearTimeout(tTimeout);
+  tTimeout=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// CONFETTI
+function confetti(){
+  const c=document.getElementById('confetti');
+  const cols=['#6c63ff','#ff6b9d','#00d4aa','#ffd166','#a78bfa'];
+  for(let i=0;i<25;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1+Math.random()*2}s;animation-delay:${Math.random()*.5}s`;
+    c.appendChild(p); p.addEventListener('animationend',()=>p.remove());
+  }
+}
+
+function resetAll(){
+  if(confirm('Reset all progress? This cannot be undone.')) {
+    state={completed:{},streakDays:{},startDate:new Date().toISOString().split('T')[0],xp:0};
+    save();
+    document.getElementById('plan-container').dataset.done='';
+    renderModules(); renderAll();
+  }
+}
+
+load(); renderModules(); renderAll();
+</script>
+</body>
+</html>
